@@ -3,7 +3,7 @@
  * Plugin Name:       stopfakeclicks – Bot Blocker for Google Ads
  * Plugin URI:        https://stopfakeclicks.com/setup/woocommerce
  * Description:       Spots bots and repeat clickers that arrive from your Google Ads and blocks them in Google Ads. Real shoppers who add to cart or buy are never blocked.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            stopfakeclicks
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'STOPFAKECLICKS_VERSION', '1.0.0' );
+define( 'STOPFAKECLICKS_VERSION', '1.0.1' );
 define( 'STOPFAKECLICKS_OPTION', 'stopfakeclicks_site_key' );
 
 /** The site key from the stopfakeclicks dashboard, or '' when not set or not valid. */

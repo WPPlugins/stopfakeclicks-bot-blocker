@@ -4,7 +4,7 @@ Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,9 @@ No. Anyone who adds to cart or buys is trusted for good, and phones on mobile ne
 The tag is one small script loaded asynchronously, after your page.
 
 == Changelog ==
+
+= 1.0.1 =
+* The tag tells stopfakeclicks the site runs WooCommerce, so your dashboard shows the right setup steps.
 
 = 1.0.0 =
 * First release.

@@ -1,7 +1,7 @@
 (function(){
 var s=document.currentScript;if(!s)return;var k=s.getAttribute("data-sfc");if(!k)return;
 var E="https://api.stopfakeclicks.com/c",LS="sfc_v",st=null,v=null,n=navigator;
-function send(o){o.k=k;var b=JSON.stringify(o);try{if(n.sendBeacon&&n.sendBeacon(E,b))return}catch(e){}try{fetch(E,{method:"POST",body:b,keepalive:true,mode:"no-cors"})}catch(e){}}
+function send(o){o.k=k;o.pl="woocommerce";var b=JSON.stringify(o);try{if(n.sendBeacon&&n.sendBeacon(E,b))return}catch(e){}try{fetch(E,{method:"POST",body:b,keepalive:true,mode:"no-cors"})}catch(e){}}
 function rid(){var a=new Uint8Array(12);crypto.getRandomValues(a);var h="";for(var i=0;i<a.length;i++)h+=("0"+a[i].toString(16)).slice(-2);return h}
 try{st=(typeof window.wp_has_consent==="function"&&!window.wp_has_consent("statistics"))?null:window.localStorage;var sv=JSON.parse(st.getItem(LS)||"null");if(sv&&sv.t>Date.now()-2592e6)v=sv.v}catch(e){}
 var q=new URLSearchParams(location.search),cid=q.get("gclid")||q.get("gbraid")||q.get("wbraid");
