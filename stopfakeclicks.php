@@ -3,7 +3,7 @@
  * Plugin Name:       stopfakeclicks – Bot Blocker for Google Ads
  * Plugin URI:        https://stopfakeclicks.com/setup/woocommerce
  * Description:       Spots bots and repeat clickers that arrive from your Google Ads and blocks them in Google Ads. Real shoppers who add to cart or buy are never blocked.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            stopfakeclicks
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'STOPFAKECLICKS_VERSION', '1.0.1' );
+define( 'STOPFAKECLICKS_VERSION', '1.0.2' );
 define( 'STOPFAKECLICKS_OPTION', 'stopfakeclicks_site_key' );
 
 /** The site key from the stopfakeclicks dashboard, or '' when not set or not valid. */
@@ -119,11 +119,12 @@ function stopfakeclicks_settings_page() {
 							<?php
 							printf(
 								/* translators: %s: link to the stopfakeclicks dashboard */
-								esc_html__( 'Copy it from your stopfakeclicks dashboard (Google Ads script page). No account yet? %s', 'stopfakeclicks-bot-blocker' ),
+								esc_html__( 'Your site key starts with sk_. Find it in your stopfakeclicks dashboard under Google Ads script, next to the Copy site key button. No account yet? %s', 'stopfakeclicks-bot-blocker' ),
 								'<a href="https://stopfakeclicks.com/login" target="_blank" rel="noopener">' . esc_html__( 'Start the free 14-day trial', 'stopfakeclicks-bot-blocker' ) . '</a>'
 							);
 							?>
 						</p>
+						<p><a class="button button-secondary" href="https://stopfakeclicks.com/dashboard/script" target="_blank" rel="noopener"><?php esc_html_e( 'Get my site key', 'stopfakeclicks-bot-blocker' ); ?> &rarr;</a></p>
 					</td>
 				</tr>
 			</table>
@@ -131,6 +132,7 @@ function stopfakeclicks_settings_page() {
 		</form>
 		<h2><?php esc_html_e( 'Last step: the Google Ads script', 'stopfakeclicks-bot-blocker' ); ?></h2>
 		<p><?php esc_html_e( 'Blocking happens inside Google Ads. Copy your script from the stopfakeclicks dashboard (Google Ads script), paste it in Google Ads under Tools > Bulk actions > Scripts, authorise it and set it to run hourly.', 'stopfakeclicks-bot-blocker' ); ?></p>
+		<p><a class="button button-secondary" href="https://stopfakeclicks.com/dashboard/script" target="_blank" rel="noopener"><?php esc_html_e( 'Open my Google Ads script', 'stopfakeclicks-bot-blocker' ); ?> &rarr;</a></p>
 	</div>
 	<?php
 }

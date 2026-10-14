@@ -4,7 +4,7 @@ Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,7 @@ If you use a consent plugin that supports the WP Consent API, the visit is only 
 == Installation ==
 
 1. Install and activate the plugin.
-2. Go to Settings > stopfakeclicks and paste your site key from the stopfakeclicks dashboard (Google Ads script page).
+2. Go to Settings > stopfakeclicks, click Get my site key (it opens stopfakeclicks.com/dashboard/script), copy the site key and paste it.
 3. Copy your Google Ads script from the dashboard, paste it in Google Ads (Tools > Bulk actions > Scripts), authorise it and set it to run hourly.
 
 == Frequently Asked Questions ==
@@ -45,6 +45,9 @@ No. Anyone who adds to cart or buys is trusted for good, and phones on mobile ne
 The tag is one small script loaded asynchronously, after your page.
 
 == Changelog ==
+
+= 1.0.2 =
+* Settings page: a Get my site key button opens the exact dashboard page with your site key, and the Google Ads script step links straight to your script.
 
 = 1.0.1 =
 * The tag tells stopfakeclicks the site runs WooCommerce, so your dashboard shows the right setup steps.
