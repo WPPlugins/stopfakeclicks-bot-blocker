@@ -4,7 +4,7 @@ Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,7 +46,26 @@ No. Anyone who adds to cart or buys is trusted for good, and phones on mobile ne
 
 The tag is one small script loaded asynchronously, after your page.
 
+= How many IP addresses can I exclude in Google Ads? =
+
+Google Ads allows up to 500 excluded IP addresses per campaign. stopfakeclicks keeps its list at the account level, capped at 500 entries, and when the list is full it removes only its own oldest entries, never entries you added yourself.
+
+= Does it work with Performance Max campaigns? =
+
+Google does not offer campaign-level IP exclusions for Performance Max, video, App, hotel and Smart Display campaigns. An account-level exclusion list applies to Search, Shopping, Display, Performance Max, Demand Gen, Discover and YouTube campaigns, and that is the list the stopfakeclicks script keeps.
+
+= Does stopfakeclicks need my Google Ads password or API access? =
+
+No. No Google Ads login is shared and no API connection is needed. You paste a script into your own Google Ads account, authorise it there and set it to run hourly.
+
+= Does it block anything in the first week? =
+
+No. Your first 7 days are watch-only: suspicious sources are recorded and nothing is blocked.
+
 == Changelog ==
+
+= 1.1.1 =
+* FAQ: four new answers (the 500 IP limit, Performance Max, no password or API access, the first week).
 
 = 1.1.0 =
 * Connect button: sign in to stopfakeclicks or start the free trial and come back with your site key filled in. No copying and pasting.
