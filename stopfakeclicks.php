@@ -3,7 +3,7 @@
  * Plugin Name:       stopfakeclicks – Bot Blocker for Google Ads
  * Plugin URI:        https://stopfakeclicks.com/setup/woocommerce
  * Description:       Spots bots and repeat clickers that arrive from your Google Ads and blocks them in Google Ads. Real shoppers who add to cart or buy are never blocked.
- * Version:           1.0.2
+ * Version:           1.1.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            stopfakeclicks
@@ -17,7 +17,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'STOPFAKECLICKS_VERSION', '1.0.2' );
+define( 'STOPFAKECLICKS_VERSION', '1.1.0' );
+if ( ! defined( 'STOPFAKECLICKS_CONNECT' ) ) {
+	define( 'STOPFAKECLICKS_CONNECT', 'https://api.stopfakeclicks.com/connect/wordpress' ); // Overridable in wp-config.php for testing.
+}
 define( 'STOPFAKECLICKS_OPTION', 'stopfakeclicks_site_key' );
 
 /** The site key from the stopfakeclicks dashboard, or '' when not set or not valid. */
@@ -75,6 +78,46 @@ add_action( 'before_woocommerce_init', function () {
 	}
 } );
 
+/* ---------- Connect: sign in at stopfakeclicks and come back with the site key ---------- */
+
+/**
+ * The Connect link. stopfakeclicks signs the owner in (or opens a trial), then sends them back to
+ * admin-post.php with the site key and this one-time state, which only this admin's session knows.
+ */
+function stopfakeclicks_connect_url() {
+	$name  = 'stopfakeclicks_connect_' . get_current_user_id();
+	$state = get_transient( $name );
+	if ( ! is_string( $state ) || ! preg_match( '/^[A-Za-z0-9]{32}$/', $state ) ) {
+		$state = wp_generate_password( 32, false );
+		set_transient( $name, $state, 30 * MINUTE_IN_SECONDS );
+	}
+	return STOPFAKECLICKS_CONNECT
+		. '?site=' . rawurlencode( home_url( '/' ) )
+		. '&return=' . rawurlencode( admin_url( 'admin-post.php?action=stopfakeclicks_connect' ) )
+		. '&state=' . rawurlencode( $state );
+}
+
+/* The way back from stopfakeclicks: check the state, store the key, show the settings page. */
+add_action( 'admin_post_stopfakeclicks_connect', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to change these settings.', 'stopfakeclicks-bot-blocker' ) );
+	}
+	$name     = 'stopfakeclicks_connect_' . get_current_user_id();
+	$expected = get_transient( $name );
+	// The state is a one-time secret issued above for this admin; it plays the part of a nonce.
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended
+	$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
+	$key   = isset( $_GET['site_key'] ) ? strtolower( sanitize_text_field( wp_unslash( $_GET['site_key'] ) ) ) : '';
+	// phpcs:enable
+	$ok = is_string( $expected ) && '' !== $state && hash_equals( $expected, $state ) && preg_match( '/^sk_[a-f0-9]{20}$/', $key );
+	if ( $ok ) {
+		delete_transient( $name );
+		update_option( STOPFAKECLICKS_OPTION, $key );
+	}
+	wp_safe_redirect( admin_url( 'options-general.php?page=stopfakeclicks&sfc_connected=' . ( $ok ? '1' : '0' ) ) );
+	exit;
+} );
+
 /* ---------- Settings: Settings > stopfakeclicks ---------- */
 
 add_action( 'admin_init', function () {
@@ -105,8 +148,22 @@ function stopfakeclicks_settings_page() {
 	<div class="wrap">
 		<h1>stopfakeclicks</h1>
 		<p><?php esc_html_e( 'Bots and repeat clickers burn your Google Ads budget. This plugin adds the stopfakeclicks tag to your shop and tells stopfakeclicks when a visitor from an ad adds to cart or buys, so real shoppers are never blocked.', 'stopfakeclicks-bot-blocker' ); ?></p>
+		<?php
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only, set by our own redirect.
+		$connected = isset( $_GET['sfc_connected'] ) ? sanitize_key( wp_unslash( $_GET['sfc_connected'] ) ) : '';
+		?>
+		<?php if ( '1' === $connected && $key ) : ?>
+			<div class="notice notice-success"><p><?php esc_html_e( 'Connected. stopfakeclicks is now watching the visits from your Google Ads.', 'stopfakeclicks-bot-blocker' ); ?></p></div>
+		<?php elseif ( '0' === $connected ) : ?>
+			<div class="notice notice-error"><p><?php esc_html_e( 'The connection did not finish. Click Connect again, or paste your site key below.', 'stopfakeclicks-bot-blocker' ); ?></p></div>
+		<?php endif; ?>
 		<?php if ( $key ) : ?>
 			<p><strong style="color:#008a20">&#10003; <?php esc_html_e( 'The tag is on.', 'stopfakeclicks-bot-blocker' ); ?></strong></p>
+		<?php else : ?>
+			<h2><?php esc_html_e( 'Step 1: connect your site', 'stopfakeclicks-bot-blocker' ); ?></h2>
+			<p><?php esc_html_e( 'Sign in to stopfakeclicks or start the free 14-day trial. You come back here with your site key filled in. Nothing is blocked during the first 7 days.', 'stopfakeclicks-bot-blocker' ); ?></p>
+			<p><a class="button button-primary button-hero" href="<?php echo esc_url( stopfakeclicks_connect_url() ); ?>"><?php esc_html_e( 'Connect to stopfakeclicks', 'stopfakeclicks-bot-blocker' ); ?> &rarr;</a></p>
+			<p class="description"><?php esc_html_e( 'Already have your site key? Paste it below instead.', 'stopfakeclicks-bot-blocker' ); ?></p>
 		<?php endif; ?>
 		<form action="options.php" method="post">
 			<?php settings_fields( 'stopfakeclicks' ); ?>
@@ -153,6 +210,6 @@ add_action( 'admin_notices', function () {
 	echo '<div class="notice notice-warning"><p>' . wp_kses_post( sprintf(
 		/* translators: %s: link to the settings page */
 		__( 'stopfakeclicks is installed but not protecting your ads yet. %s', 'stopfakeclicks-bot-blocker' ),
-		'<a href="' . esc_url( admin_url( 'options-general.php?page=stopfakeclicks' ) ) . '">' . esc_html__( 'Add your site key', 'stopfakeclicks-bot-blocker' ) . '</a>'
+		'<a href="' . esc_url( admin_url( 'options-general.php?page=stopfakeclicks' ) ) . '">' . esc_html__( 'Connect your site', 'stopfakeclicks-bot-blocker' ) . '</a>'
 	) ) . '</p></div>';
 } );

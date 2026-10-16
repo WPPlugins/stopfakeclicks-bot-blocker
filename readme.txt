@@ -4,7 +4,7 @@ Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,8 @@ You need a stopfakeclicks account (14-day free trial, then USD 9.99 a month). Yo
 = External service =
 
 The plugin's script (included in the plugin) sends visit events to the stopfakeclicks service at https://api.stopfakeclicks.com/c, only for visits that arrive from a Google ad: the click id, the page path, the visitor's IP address and browser details, and add-to-cart and purchase events. This is how suspicious clicks are detected and real shoppers are recognised.
+When you click Connect to stopfakeclicks in the settings, your browser opens https://api.stopfakeclicks.com/connect/wordpress with your site address, your WordPress admin return address and a one-time code. Nothing is sent before you click. After you sign in and confirm, you come back with your site key.
+
 Terms: https://stopfakeclicks.com/terms – Privacy policy: https://stopfakeclicks.com/privacy
 
 If you use a consent plugin that supports the WP Consent API, the visit is only remembered after statistics consent. You can also stop the script entirely with the `stopfakeclicks_load_tag` filter.
@@ -31,7 +33,7 @@ If you use a consent plugin that supports the WP Consent API, the visit is only 
 == Installation ==
 
 1. Install and activate the plugin.
-2. Go to Settings > stopfakeclicks, click Get my site key (it opens stopfakeclicks.com/dashboard/script), copy the site key and paste it.
+2. Go to Settings > stopfakeclicks and click Connect to stopfakeclicks. Sign in or start the free trial, confirm, and you come back with your site key filled in. (You can also paste the key from stopfakeclicks.com/dashboard/script.)
 3. Copy your Google Ads script from the dashboard, paste it in Google Ads (Tools > Bulk actions > Scripts), authorise it and set it to run hourly.
 
 == Frequently Asked Questions ==
@@ -45,6 +47,9 @@ No. Anyone who adds to cart or buys is trusted for good, and phones on mobile ne
 The tag is one small script loaded asynchronously, after your page.
 
 == Changelog ==
+
+= 1.1.0 =
+* Connect button: sign in to stopfakeclicks or start the free trial and come back with your site key filled in. No copying and pasting.
 
 = 1.0.2 =
 * Settings page: a Get my site key button opens the exact dashboard page with your site key, and the Google Ads script step links straight to your script.
