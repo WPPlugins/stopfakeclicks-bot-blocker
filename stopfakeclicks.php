@@ -3,7 +3,7 @@
  * Plugin Name:       stopfakeclicks – Bot Blocker for Google Ads
  * Plugin URI:        https://stopfakeclicks.com/setup/woocommerce
  * Description:       Spots bots and repeat clickers that arrive from your Google Ads and blocks them in Google Ads. Real shoppers who add to cart or buy are never blocked.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            stopfakeclicks
@@ -17,11 +17,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'STOPFAKECLICKS_VERSION', '1.1.1' );
+define( 'STOPFAKECLICKS_VERSION', '1.2.0' );
 if ( ! defined( 'STOPFAKECLICKS_CONNECT' ) ) {
 	define( 'STOPFAKECLICKS_CONNECT', 'https://api.stopfakeclicks.com/connect/wordpress' ); // Overridable in wp-config.php for testing.
 }
 define( 'STOPFAKECLICKS_OPTION', 'stopfakeclicks_site_key' );
+define( 'STOPFAKECLICKS_FP_OPTION', 'stopfakeclicks_device_fingerprint' ); // '1' (default) or '0'.
 
 /** The site key from the stopfakeclicks dashboard, or '' when not set or not valid. */
 function stopfakeclicks_site_key() {
@@ -50,7 +51,9 @@ add_filter( 'script_loader_tag', function ( $tag, $handle ) {
 	if ( 'stopfakeclicks' !== $handle ) {
 		return $tag;
 	}
-	return str_replace( ' src=', ' data-sfc="' . esc_attr( stopfakeclicks_site_key() ) . '" src=', $tag );
+	// With the device fingerprint switched off, the tag does not compute it at all (data-fp="off").
+	$fp = '0' === get_option( STOPFAKECLICKS_FP_OPTION, '1' ) ? ' data-fp="off"' : '';
+	return str_replace( ' src=', ' data-sfc="' . esc_attr( stopfakeclicks_site_key() ) . '"' . $fp . ' src=', $tag );
 }, 10, 2 );
 
 /*
@@ -133,6 +136,13 @@ add_action( 'admin_init', function () {
 		},
 		'default'           => '',
 	) );
+	register_setting( 'stopfakeclicks', STOPFAKECLICKS_FP_OPTION, array(
+		'type'              => 'string',
+		'sanitize_callback' => function ( $value ) {
+			return '1' === (string) $value ? '1' : '0';
+		},
+		'default'           => '1',
+	) );
 } );
 
 add_action( 'admin_menu', function () {
@@ -182,6 +192,17 @@ function stopfakeclicks_settings_page() {
 							?>
 						</p>
 						<p><a class="button button-secondary" href="https://stopfakeclicks.com/dashboard/script" target="_blank" rel="noopener"><?php esc_html_e( 'Get my site key', 'stopfakeclicks-bot-blocker' ); ?> &rarr;</a></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Device fingerprint', 'stopfakeclicks-bot-blocker' ); ?></th>
+					<td>
+						<input type="hidden" name="<?php echo esc_attr( STOPFAKECLICKS_FP_OPTION ); ?>" value="0" />
+						<label for="sfc_device_fp">
+							<input name="<?php echo esc_attr( STOPFAKECLICKS_FP_OPTION ); ?>" id="sfc_device_fp" type="checkbox" value="1" <?php checked( '1', get_option( STOPFAKECLICKS_FP_OPTION, '1' ) ); ?> />
+							<?php esc_html_e( 'Recognise the same device behind different IP addresses', 'stopfakeclicks-bot-blocker' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'For visits from an ad, the tag sends a short one-way hash of the browser (how it draws a test image, its graphics card and basic settings), never the raw values. With a consent plugin that uses the WP Consent API, it is only computed after marketing consent. Untick to stop it completely.', 'stopfakeclicks-bot-blocker' ); ?></p>
 					</td>
 				</tr>
 			</table>

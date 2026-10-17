@@ -4,7 +4,7 @@ Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,6 +24,7 @@ You need a stopfakeclicks account (14-day free trial, then USD 9.99 a month). Yo
 = External service =
 
 The plugin's script (included in the plugin) sends visit events to the stopfakeclicks service at https://api.stopfakeclicks.com/c, only for visits that arrive from a Google ad: the click id, the page path, the visitor's IP address and browser details, and add-to-cart and purchase events. This is how suspicious clicks are detected and real shoppers are recognised.
+For the same visits it also sends a short summary of how the page was used (time on screen, time to the first interaction, and counts of mouse moves, touches, presses and scrolls; never positions, keys or anything typed) and a short one-way hash of the device (how the browser draws a test image, its graphics card and basic settings; never the raw values). With a consent plugin that uses the WP Consent API, the device hash is only computed after marketing consent, and you can switch it off in Settings > stopfakeclicks.
 When you click Connect to stopfakeclicks in the settings, your browser opens https://api.stopfakeclicks.com/connect/wordpress with your site address, your WordPress admin return address and a one-time code. Nothing is sent before you click. After you sign in and confirm, you come back with your site key.
 
 Terms: https://stopfakeclicks.com/terms – Privacy policy: https://stopfakeclicks.com/privacy
@@ -44,7 +45,7 @@ No. Anyone who adds to cart or buys is trusted for good, and phones on mobile ne
 
 = Does it slow my shop down? =
 
-The tag is one small script loaded asynchronously, after your page.
+The tag is one small script loaded asynchronously, after your page. For visits from an ad, the device check runs once, when the browser is idle after the page has loaded.
 
 = How many IP addresses can I exclude in Google Ads? =
 
@@ -63,6 +64,10 @@ No. No Google Ads login is shared and no API connection is needed. You paste a s
 No. Your first 7 days are watch-only: suspicious sources are recorded and nothing is blocked.
 
 == Changelog ==
+
+= 1.2.0 =
+* New detection signals, shown in your stopfakeclicks dashboard under New signals in watch-only mode (nothing is blocked by them): a short summary of how visitors from an ad used the page, and the same device behind different IP addresses.
+* Settings: a Device fingerprint option to switch the device check off.
 
 = 1.1.1 =
 * FAQ: four new answers (the 500 IP limit, Performance Max, no password or API access, the first week).
