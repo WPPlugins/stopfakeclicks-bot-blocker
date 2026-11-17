@@ -4,7 +4,7 @@ Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,13 +21,17 @@ This plugin:
 
 You need a stopfakeclicks account (14-day free trial, then USD 9.99 a month). Your first 7 days are watch-only: suspicious sources are recorded, nothing is blocked.
 
+Website: [stopfakeclicks.com](https://stopfakeclicks.com). Setup guide for WooCommerce: [stopfakeclicks.com/setup/woocommerce](https://stopfakeclicks.com/setup/woocommerce). The 7 steps that cut fake clicks before any tool, each linked to Google's own help: [How to stop fake clicks on Google Ads](https://stopfakeclicks.com/guides/stop-fake-clicks-google-ads).
+
 = External service =
 
 The plugin's script (included in the plugin) sends visit events to the stopfakeclicks service at https://api.stopfakeclicks.com/c, only for visits that arrive from a Google ad: the click id, the page path, the visitor's IP address and browser details, and add-to-cart and purchase events. This is how suspicious clicks are detected and real shoppers are recognised.
 For the same visits it also sends a short summary of how the page was used (time on screen, time to the first interaction, and counts of mouse moves, touches, presses and scrolls; never positions, keys or anything typed) and a short one-way hash of the device (how the browser draws a test image, its graphics card and basic settings; never the raw values). With a consent plugin that uses the WP Consent API, the device hash is only computed after marketing consent, and you can switch it off in Settings > stopfakeclicks.
+If ad details are switched on for your site in stopfakeclicks (off by default), your Google Ads script adds three parameters to your ad links: sfc_kw, sfc_pl and sfc_nw (the keyword, the placement and the network of the click). For those visits the landing event also sends these three values.
+On the first real mouse, touch or scroll input on a page from an ad, the script pushes an event named sfc_human to the page's Google Tag Manager dataLayer. It stays in the visitor's browser and is not sent to stopfakeclicks. Keys and anything typed are never read.
 When you click Connect to stopfakeclicks in the settings, your browser opens https://api.stopfakeclicks.com/connect/wordpress with your site address, your WordPress admin return address and a one-time code. Nothing is sent before you click. After you sign in and confirm, you come back with your site key.
 
-Terms: https://stopfakeclicks.com/terms – Privacy policy: https://stopfakeclicks.com/privacy
+Terms: [stopfakeclicks.com/terms](https://stopfakeclicks.com/terms) – Privacy policy: [stopfakeclicks.com/privacy](https://stopfakeclicks.com/privacy)
 
 If you use a consent plugin that supports the WP Consent API, the visit is only remembered after statistics consent. You can also stop the script entirely with the `stopfakeclicks_load_tag` filter.
 
@@ -63,7 +67,20 @@ No. No Google Ads login is shared and no API connection is needed. You paste a s
 
 No. Your first 7 days are watch-only: suspicious sources are recorded and nothing is blocked.
 
+= How do I stop fake clicks on Google Ads? =
+
+In 7 steps: see what Google already filtered, find the paid clicks that show no person on your site, exclude their IP addresses (up to 500 per campaign), set location targeting to Presence, switch off search partners that don't sell, exclude bad placements (up to 65,000 per account) and ask Google to review the last 60 days. The full guide, with a link to Google's help for each step: [How to stop fake clicks on Google Ads](https://stopfakeclicks.com/guides/stop-fake-clicks-google-ads). This plugin does steps 2 and 3 for you.
+
+= Can my conversion tags count only real people? =
+
+Yes, with Google Tag Manager. The script pushes the event sfc_human to the dataLayer on the first real mouse, touch or scroll input, so you can use it as a trigger condition for your conversion tags. Keys and anything typed are never read.
+
 == Changelog ==
+
+= 1.3.0 =
+* The tag pushes an sfc_human event to the dataLayer on the first real mouse, touch or scroll input, for conversion tags that should count only people.
+* The tag reads the keyword, placement and network of the click from your ad links, when ad details are switched on for your site in stopfakeclicks (off by default).
+* Readme: links to the stopfakeclicks website and guides, two new FAQ answers.
 
 = 1.2.0 =
 * New detection signals, shown in your stopfakeclicks dashboard under New signals in watch-only mode (nothing is blocked by them): a short summary of how visitors from an ad used the page, and the same device behind different IP addresses.
