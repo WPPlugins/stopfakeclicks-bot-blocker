@@ -10,6 +10,9 @@ var q=new URLSearchParams(location.search),cid=q.get("gclid")||q.get("gbraid")||
 if(cid){v=rid();try{st&&st.setItem(LS,JSON.stringify({v:v,t:Date.now()}))}catch(e){}
 var X={},xk=["kw","pl","nw"];for(var xi=0;xi<3;xi++){var xv=q.get("sfc_"+xk[xi]);if(xv)X[xk[xi]]=xv.slice(0,120)}
 send({e:"land",v:v,cid:cid.slice(0,200),p:location.pathname.slice(0,200),r:document.referrer.slice(0,200),h:{wd:!!n.webdriver,nl:!(n.languages&&n.languages.length),zs:!(screen.width&&screen.height)},x:X})}
+try{var pc=window.Shopify&&window.Shopify.customerPrivacy,na=(pc&&pc.analyticsProcessingAllowed&&!pc.analyticsProcessingAllowed())||(typeof window.wp_has_consent==="function"&&!window.wp_has_consent("statistics-anonymous"));
+if(!na)fetch(E.slice(0,-2)+"/v?k="+encodeURIComponent(k)).then(function(r){return r.json()}).then(function(c){if(!c||!c.v)return;var rh="";try{rh=document.referrer?new URL(document.referrer).hostname:""}catch(e){}
+send({e:"view",p:location.pathname.slice(0,200),r:rh.slice(0,100),u:(q.get("utm_source")||"").slice(0,60),m:(q.get("utm_medium")||"").slice(0,30),a:cid||q.get("msclkid")?1:0,wd:!!n.webdriver})}).catch(function(){})}catch(e){}
 if(!v)return;
 var t0=Date.now(),sc=0,pv=/\/products?\//.test(location.pathname)?1:0;
 var B={vm:0,fi:-1,mv:0,tc:0,ck:0,sy:0},D=document,vs=D.visibilityState==="visible"?t0:0;

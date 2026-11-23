@@ -3,7 +3,7 @@
  * Plugin Name:       stopfakeclicks – Bot Blocker for Google Ads
  * Plugin URI:        https://stopfakeclicks.com/setup/woocommerce
  * Description:       Spots bots and repeat clickers that arrive from your Google Ads and blocks them in Google Ads. Real shoppers who add to cart or buy are never blocked.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            stopfakeclicks
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'STOPFAKECLICKS_VERSION', '1.3.0' );
+define( 'STOPFAKECLICKS_VERSION', '1.4.0' );
 if ( ! defined( 'STOPFAKECLICKS_CONNECT' ) ) {
 	define( 'STOPFAKECLICKS_CONNECT', 'https://api.stopfakeclicks.com/connect/wordpress' ); // Overridable in wp-config.php for testing.
 }
@@ -31,7 +31,9 @@ function stopfakeclicks_site_key() {
 }
 
 /*
- * Storefront tag (bundled in assets/sfc.js). It only reports visits that arrive from a Google ad
+ * Storefront tag (bundled in assets/sfc.js). It reports visits that arrive from a Google ad and, when
+ * Website visits is on for the site in stopfakeclicks, counts page views (see readme, External service).
+ * About ad visits: it reports only visits that arrive from a Google ad
  * (gclid, gbraid or wbraid), sets no cookies and loads after the page. It already recognises WooCommerce add-to-cart
  * buttons, the AJAX "added_to_cart" event and the Cart and Checkout blocks.
  */

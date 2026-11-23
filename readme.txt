@@ -4,7 +4,7 @@ Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,8 @@ Bots and repeat clickers burn your Google Ads budget. stopfakeclicks spots them 
 
 This plugin:
 
-* adds the stopfakeclicks tag to your shop. The tag only reports visits that arrive from a Google ad, sets no cookies and loads after the page;
+* adds the stopfakeclicks tag to your shop. The tag reports visits that arrive from a Google ad, sets no cookies and loads after the page;
+* if Website visits is switched on for your site in stopfakeclicks, counts page views so your dashboard shows where visitors come from (daily totals only, no visitor id);
 * tells stopfakeclicks when a visitor from an ad adds to cart or buys, so real shoppers are never blocked.
 
 You need a stopfakeclicks account (14-day free trial, then USD 9.99 a month). Your first 7 days are watch-only: suspicious sources are recorded, nothing is blocked.
@@ -27,6 +28,7 @@ Website: [stopfakeclicks.com](https://stopfakeclicks.com). Setup guide for WooCo
 
 The plugin's script (included in the plugin) sends visit events to the stopfakeclicks service at https://api.stopfakeclicks.com/c, only for visits that arrive from a Google ad: the click id, the page path, the visitor's IP address and browser details, and add-to-cart and purchase events. This is how suspicious clicks are detected and real shoppers are recognised.
 For the same visits it also sends a short summary of how the page was used (time on screen, time to the first interaction, and counts of mouse moves, touches, presses and scrolls; never positions, keys or anything typed) and a short one-way hash of the device (how the browser draws a test image, its graphics card and basic settings; never the raw values). With a consent plugin that uses the WP Consent API, the device hash is only computed after marketing consent, and you can switch it off in Settings > stopfakeclicks.
+Website visits: on each page the script asks https://api.stopfakeclicks.com/v whether Website visits is switched on for your site (it sends your site key only). If it is on (new sites start with it on; you can switch it off in your stopfakeclicks settings), the script sends one event per page view to https://api.stopfakeclicks.com/c: the page path, the host name of the site the visitor came from, the utm_source and utm_medium of the link, and whether the link carries an ad click id. stopfakeclicks adds the country and the kind of device and keeps daily totals only: no IP address, no cookie, no visitor id, and nothing is stored in the visitor's browser. With a consent plugin that uses the WP Consent API, page views are counted only when the visitor allows anonymous statistics.
 If ad details are switched on for your site in stopfakeclicks (off by default), your Google Ads script adds three parameters to your ad links: sfc_kw, sfc_pl and sfc_nw (the keyword, the placement and the network of the click). For those visits the landing event also sends these three values.
 On the first real mouse, touch or scroll input on a page from an ad, the script pushes an event named sfc_human to the page's Google Tag Manager dataLayer. It stays in the visitor's browser and is not sent to stopfakeclicks. Keys and anything typed are never read.
 When you click Connect to stopfakeclicks in the settings, your browser opens https://api.stopfakeclicks.com/connect/wordpress with your site address, your WordPress admin return address and a one-time code. Nothing is sent before you click. After you sign in and confirm, you come back with your site key.
@@ -76,6 +78,9 @@ In 7 steps: see what Google already filtered, find the paid clicks that show no 
 Yes, with Google Tag Manager. The script pushes the event sfc_human to the dataLayer on the first real mouse, touch or scroll input, so you can use it as a trigger condition for your conversion tags. Keys and anything typed are never read.
 
 == Changelog ==
+
+= 1.4.0 =
+* Website visits: when it is switched on for your site in stopfakeclicks, the tag counts page views and your dashboard shows where visitors come from (search, AI assistants, social, ads, direct). Daily totals only: no cookies, no IP addresses, no visitor id.
 
 = 1.3.0 =
 * The tag pushes an sfc_human event to the dataLayer on the first real mouse, touch or scroll input, for conversion tags that should count only people.
