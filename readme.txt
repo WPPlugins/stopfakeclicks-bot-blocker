@@ -4,7 +4,7 @@ Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,10 +27,10 @@ Website: [stopfakeclicks.com](https://stopfakeclicks.com). Setup guide for WooCo
 = External service =
 
 The plugin's script (included in the plugin) sends visit events to the stopfakeclicks service at https://api.stopfakeclicks.com/c, only for visits that arrive from a Google ad: the click id, the page path, the visitor's IP address and browser details, and add-to-cart and purchase events. This is how suspicious clicks are detected and real shoppers are recognised.
-For the same visits it also sends a short summary of how the page was used (time on screen, time to the first interaction, and counts of mouse moves, touches, presses and scrolls; never positions, keys or anything typed) and a short one-way hash of the device (how the browser draws a test image, its graphics card and basic settings; never the raw values). With a consent plugin that uses the WP Consent API, the device hash is only computed after marketing consent, and you can switch it off in Settings > stopfakeclicks.
+For the same visits it also sends a short summary of how the page was used (time on screen, time to the first interaction, and counts of mouse moves, touches, presses and scrolls; never positions, which keys were pressed or anything typed), a few yes/no flags for traces that browser automation tools leave, and a forms summary (how many keys were pressed, their median hold time and how many fields were filled without a key; which key it was is used only for a moment to match a press with its release and is never stored or sent, and field names and contents are never read) and a short one-way hash of the device (how the browser draws a test image, its graphics card and basic settings; never the raw values). With a consent plugin that uses the WP Consent API, the device hash is only computed after marketing consent, and you can switch it off in Settings > stopfakeclicks.
 Website visits: on each page the script asks https://api.stopfakeclicks.com/v whether Website visits is switched on for your site (it sends your site key only). If it is on (new sites start with it on; you can switch it off in your stopfakeclicks settings), the script sends one event per page view to https://api.stopfakeclicks.com/c: the page path, the host name of the site the visitor came from, the utm_source and utm_medium of the link, and whether the link carries an ad click id. stopfakeclicks adds the country and the kind of device and keeps daily totals only: no IP address, no cookie, no visitor id, and nothing is stored in the visitor's browser. With a consent plugin that uses the WP Consent API, page views are counted only when the visitor allows anonymous statistics.
 If ad details are switched on for your site in stopfakeclicks (off by default), your Google Ads script adds three parameters to your ad links: sfc_kw, sfc_pl and sfc_nw (the keyword, the placement and the network of the click). For those visits the landing event also sends these three values.
-On the first real mouse, touch or scroll input on a page from an ad, the script pushes an event named sfc_human to the page's Google Tag Manager dataLayer. It stays in the visitor's browser and is not sent to stopfakeclicks. Keys and anything typed are never read.
+On the first real mouse, touch or scroll input on a page from an ad, the script pushes an event named sfc_human to the page's Google Tag Manager dataLayer. It stays in the visitor's browser and is not sent to stopfakeclicks. Which keys were pressed and anything typed are never sent or stored.
 When you click Connect to stopfakeclicks in the settings, your browser opens https://api.stopfakeclicks.com/connect/wordpress with your site address, your WordPress admin return address and a one-time code. Nothing is sent before you click. After you sign in and confirm, you come back with your site key.
 
 Terms: [stopfakeclicks.com/terms](https://stopfakeclicks.com/terms) – Privacy policy: [stopfakeclicks.com/privacy](https://stopfakeclicks.com/privacy)
@@ -75,9 +75,14 @@ In 7 steps: see what Google already filtered, find the paid clicks that show no 
 
 = Can my conversion tags count only real people? =
 
-Yes, with Google Tag Manager. The script pushes the event sfc_human to the dataLayer on the first real mouse, touch or scroll input, so you can use it as a trigger condition for your conversion tags. Keys and anything typed are never read.
+Yes, with Google Tag Manager. The script pushes the event sfc_human to the dataLayer on the first real mouse, touch or scroll input, so you can use it as a trigger condition for your conversion tags. Which keys were pressed and anything typed are never sent or stored.
 
 == Changelog ==
+
+= 1.5.0 =
+* New detection signals, shown in your stopfakeclicks dashboard in watch-only mode (nothing is blocked by them): traces left by browser automation tools, and a forms summary (how many keys were pressed, their median hold time and how many fields were filled without a key; never which keys, field names or contents).
+* Each report from the tag carries a time and a one-off code, which the server checks for consistency with the ad visit it belongs to.
+* Readme: what is sent is updated for the new signals.
 
 = 1.4.0 =
 * Website visits: when it is switched on for your site in stopfakeclicks, the tag counts page views and your dashboard shows where visitors come from (search, AI assistants, social, ads, direct). Daily totals only: no cookies, no IP addresses, no visitor id.
