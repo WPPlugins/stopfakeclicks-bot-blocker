@@ -2,9 +2,9 @@
 Contributors: stopfakeclicks
 Tags: click fraud, google ads, bot protection, woocommerce, ppc
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,11 @@ In 7 steps: see what Google already filtered, find the paid clicks that show no 
 Yes, with Google Tag Manager. The script pushes the event sfc_human to the dataLayer on the first real mouse, touch or scroll input, so you can use it as a trigger condition for your conversion tags. Which keys were pressed and anything typed are never sent or stored.
 
 == Changelog ==
+
+= 1.6.0 =
+* WooCommerce Checkout Block (Store API) and classic checkout support for binding the original ad visit to confirmed paid orders, respecting WP Consent API statistics consent and the 30-day attribution window.
+* Order confirmation pages wait for the server-confirmed order visit id so revisiting old orders or generic analytics events cannot misattribute a purchase.
+* Updated storefront tag: keyboard accessibility input detection, strict same-origin POST add-to-cart verification, and visit storage cleanup when statistics consent is withdrawn.
 
 = 1.5.0 =
 * New detection signals, shown in your stopfakeclicks dashboard in watch-only mode (nothing is blocked by them): traces left by browser automation tools, and a forms summary (how many keys were pressed, their median hold time and how many fields were filled without a key; never which keys, field names or contents).

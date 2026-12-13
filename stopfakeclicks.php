@@ -3,7 +3,7 @@
  * Plugin Name:       stopfakeclicks – Bot Blocker for Google Ads
  * Plugin URI:        https://stopfakeclicks.com/setup/woocommerce
  * Description:       Spots bots and repeat clickers that arrive from your Google Ads and blocks them in Google Ads. Real shoppers who add to cart or buy are never blocked.
- * Version:           1.5.0
+ * Version:           1.6.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            stopfakeclicks
@@ -12,12 +12,12 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       stopfakeclicks-bot-blocker
  * WC requires at least: 7.0
- * WC tested up to:   11.2
+ * WC tested up to:   11.3
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'STOPFAKECLICKS_VERSION', '1.5.0' );
+define( 'STOPFAKECLICKS_VERSION', '1.6.0' );
 if ( ! defined( 'STOPFAKECLICKS_CONNECT' ) ) {
 	define( 'STOPFAKECLICKS_CONNECT', 'https://api.stopfakeclicks.com/connect/wordpress' ); // Overridable in wp-config.php for testing.
 }
@@ -54,25 +54,127 @@ add_filter( 'script_loader_tag', function ( $tag, $handle ) {
 		return $tag;
 	}
 	// With the device fingerprint switched off, the tag does not compute it at all (data-fp="off").
+	// Exclude from JS delay/minify optimizers (WP Rocket, LiteSpeed, Autoptimize, Cloudflare Rocket Loader) so document.currentScript stays intact.
 	$fp = '0' === get_option( STOPFAKECLICKS_FP_OPTION, '1' ) ? ' data-fp="off"' : '';
-	return str_replace( ' src=', ' data-sfc="' . esc_attr( stopfakeclicks_site_key() ) . '"' . $fp . ' src=', $tag );
+	if ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) {
+		$fp .= ' data-sfc-order="1"';
+	}
+	return str_replace( ' src=', ' data-sfc="' . esc_attr( stopfakeclicks_site_key() ) . '"' . $fp . ' data-no-optimize="1" data-nowprocket data-cfasync="false" src=', $tag );
 }, 10, 2 );
 
 /*
- * Purchase: a buyer who came from an ad is trusted for good. Sent once per order from the
- * order-received page; the tag only reports it if this visitor arrived from an ad.
+ * Purchase: bind the original ad visit id (sfc_v) to the order at checkout, and fire purchase on thank-you
+ * only for paid/confirmed orders within 30 days using that bound visit id. Reopening an old order after
+ * clicking a new ad cannot hijack the new visit, failed payments are ignored, and retries send the same id.
  */
+add_action( 'woocommerce_after_order_notes', function () {
+	if ( '' === stopfakeclicks_site_key() ) {
+		return;
+	}
+	echo '<input type="hidden" name="sfc_visit_id" id="sfc_visit_id" value="">';
+} );
+
+add_action( 'woocommerce_checkout_create_order', function ( $order ) {
+	if ( '' === stopfakeclicks_site_key() || ! $order ) {
+		return;
+	}
+	if ( '' !== (string) $order->get_meta( '_sfc_visit_id' ) ) {
+		return;
+	}
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce checkout verifies its own nonce before firing woocommerce_checkout_create_order.
+	$vid = isset( $_POST['sfc_visit_id'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['sfc_visit_id'] ) ) ) : '';
+	// phpcs:enable
+	if ( preg_match( '/^[a-f0-9]{24}$/', $vid ) ) {
+		$order->update_meta_data( '_sfc_visit_id', $vid );
+	}
+}, 10, 1 );
+
+/*
+ * Checkout Block (Store API): register `stopfakeclicks.visit_id` extension schema, pass the validated
+ * `sfc_v` from Checkout Block JS via `setExtensionData('stopfakeclicks', {visit_id: value})` respecting
+ * WP Consent API statistics consent, and bind `_sfc_visit_id` only on POST checkout finalization.
+ */
+add_action( 'woocommerce_blocks_loaded', function () {
+	if ( ! function_exists( 'woocommerce_store_api_register_endpoint_data' ) ) {
+		return;
+	}
+	$endpoint = class_exists( '\Automattic\WooCommerce\StoreApi\Schemas\V1\CheckoutSchema' )
+		? \Automattic\WooCommerce\StoreApi\Schemas\V1\CheckoutSchema::IDENTIFIER
+		: 'checkout';
+	woocommerce_store_api_register_endpoint_data(
+		array(
+			'endpoint'        => $endpoint,
+			'namespace'       => 'stopfakeclicks',
+			'data_callback'   => function () {
+				return array( 'visit_id' => '' );
+			},
+			'schema_callback' => function () {
+				return array(
+					'visit_id' => array(
+						'description' => 'stopfakeclicks ad visit identifier',
+						'type'        => array( 'string', 'null' ),
+						'context'     => array( 'view', 'edit' ),
+						'readonly'    => false,
+					),
+				);
+			},
+			'schema_type'     => ARRAY_A,
+		)
+	);
+} );
+
+add_action( 'wp_footer', function () {
+	if ( '' === stopfakeclicks_site_key() || is_admin() ) {
+		return;
+	}
+	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) ) {
+		return;
+	}
+	wp_print_inline_script_tag(
+		'(function(){function readVid(){try{if(typeof window.wp_has_consent==="function"&&!window.wp_has_consent("statistics"))return "";var raw=localStorage.getItem("sfc_v");if(!raw)return "";var d=JSON.parse(raw),nw=Date.now();if(d&&typeof d.t==="number"&&d.t>nw-2592e6&&d.t<=nw+3e5&&typeof d.v==="string"&&/^[a-f0-9]{24}$/i.test(d.v))return d.v.toLowerCase()}catch(e){}return ""}function sync(tries){try{var el=document.getElementById("sfc_visit_id");if(el){el.value=readVid();return}var d=window.wp&&window.wp.data&&window.wp.data.dispatch&&window.wp.data.dispatch("wc/store/checkout");if(d&&typeof d.setExtensionData==="function"){d.setExtensionData("stopfakeclicks",{visit_id:readVid()});return}}catch(e){}if(tries<20)setTimeout(function(){sync(tries+1)},250)}sync(0);document.addEventListener("wp_listen_for_consent_change",function(){sync(20)})})();'
+	);
+} );
+
+add_action( 'woocommerce_store_api_checkout_update_order_from_request', function ( $order, $request ) {
+	if ( ! $order || ! $request || 'POST' !== $request->get_method() || '' === stopfakeclicks_site_key() || '' !== (string) $order->get_meta( '_sfc_visit_id' ) ) {
+		return;
+	}
+	$extensions = $request->get_param( 'extensions' );
+	$vid        = is_array( $extensions ) && isset( $extensions['stopfakeclicks']['visit_id'] ) ? $extensions['stopfakeclicks']['visit_id'] : '';
+	if ( is_string( $vid ) && preg_match( '/^[a-f0-9]{24}$/iD', $vid ) ) {
+		$order->update_meta_data( '_sfc_visit_id', strtolower( $vid ) );
+	}
+}, 10, 2 );
+
+/** Whether a WooCommerce order is eligible to report a confirmed purchase to stopfakeclicks. */
+function stopfakeclicks_order_purchase_visit( $order, $now = null ) {
+	if ( ! $order || '' === stopfakeclicks_site_key() ) {
+		return '';
+	}
+	$status = method_exists( $order, 'get_status' ) ? (string) $order->get_status() : '';
+	$paid   = ( method_exists( $order, 'is_paid' ) && $order->is_paid() ) || in_array( $status, array( 'processing', 'completed' ), true );
+	if ( ! $paid ) {
+		return '';
+	}
+	$created = method_exists( $order, 'get_date_created' ) ? $order->get_date_created() : null;
+	$ts_now  = null === $now ? time() : (int) $now;
+	if ( $created && ( $ts_now - $created->getTimestamp() ) >= 30 * DAY_IN_SECONDS ) {
+		return '';
+	}
+	$vid = strtolower( (string) $order->get_meta( '_sfc_visit_id' ) );
+	return preg_match( '/^[a-f0-9]{24}$/', $vid ) ? $vid : '';
+}
+
 add_action( 'woocommerce_thankyou', function ( $order_id ) {
-	if ( '' === stopfakeclicks_site_key() || ! $order_id ) {
+	if ( ! $order_id || '' === stopfakeclicks_site_key() ) {
 		return;
 	}
 	$order = wc_get_order( $order_id );
-	if ( ! $order || $order->get_meta( '_sfc_purchase_sent' ) ) {
+	$vid   = stopfakeclicks_order_purchase_visit( $order );
+	if ( '' === $vid ) {
 		return;
 	}
-	$order->update_meta_data( '_sfc_purchase_sent', '1' );
-	$order->save();
-	wp_print_inline_script_tag( '(function f(n){if(window.sfc&&window.sfc.purchase){window.sfc.purchase()}else if(n<40){setTimeout(function(){f(n+1)},250)}})(0);' );
+	wp_print_inline_script_tag( '(function f(n){if(window.sfc&&window.sfc.purchase){window.sfc.purchase(' . wp_json_encode( $vid ) . ')}else if(n<40){setTimeout(function(){f(n+1)},250)}})(0);' );
 } );
 
 /* WooCommerce: declare compatibility with order storage (HPOS) and the Cart and Checkout blocks. */
